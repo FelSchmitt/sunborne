@@ -10,9 +10,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js'
 import { GeneratedEvent } from '../types'
-import { executeCommand, commandRouter } from './commands_engine/engine'
 import { ParticleEmitter } from './actions/particles'
 import { AnimationPlayer } from './actions/animations'
+import { pointerDown, pointerUp, pointerMove } from './interactions'
 
 import { ObjectVectorsMenu } from './menu_tools/ObjectVectorsMenu'
 
@@ -56,7 +56,7 @@ export default function GameScreen() {
         camera.add(listener)
 
         const mousePosition: three.Vector2 = new three.Vector2()
-        let selectedObject: three.Object3D | null = null
+        const selectedObject: { object: three.Object3D | null } = { object: null }
         const inputs: NodeListOf<HTMLInputElement> = document.querySelectorAll('.vectorinput')
         scene.userData.loop = true
 
@@ -97,28 +97,47 @@ export default function GameScreen() {
         }
 
         // window.addEventListener('keydown', keyboardCommandsHandler)
-        document.getElementById('get-object-vectors')?.addEventListener('click', () => { selectedObject && sceneUtils.getObjectVectorsValues(selectedObject, inputs) })
+        document.getElementById('get-object-vectors')?.addEventListener('click', () => { selectedObject.object && sceneUtils.getObjectVectorsValues(selectedObject.object, inputs) })
         for (const input of inputs) { input.addEventListener('change', detectVectorInputChange) }
 
         document.getElementById('chat-button')?.addEventListener('click', () => {
             const input = document.getElementById('message-input') as HTMLInputElement
-            const text = input.value
 
-            if (text.startsWith('/')) {
-                const keywords = text.replace('/', '').split(' ')
-
-                if (text.startsWith('/server')) {
-                    channels.socketConnection.emit('chat', { sender: localStorage.getItem('id') ?? 'unlogged_user', text: text.replace('/server', '/ ') })
-                }
-                else {
-                    executeCommand(keywords, 0, commandRouter, scene, loader, textureLoader, channels.socketConnection, renderLoop)
-                }
-            }
-            else {
-                channels.socketConnection.emit('chat', { sender: localStorage.getItem('id') ?? 'unlogged_user', text: text })
-            }
+            channels.socketConnection.emit('chat', { sender: localStorage.getItem('id') ?? 'unlogged_user', text: input.value })
 
             input.value = ''
+        })
+
+
+
+        gameScreen.addEventListener('pointerdown', (event: MouseEvent) => {
+            raycaster.layers.set(1)
+
+            mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1
+            mousePosition.y = -(event.clientY / window.innerHeight) * 2 + 1
+            raycaster.setFromCamera(mousePosition, camera)
+
+            pointerDown(raycaster.intersectObjects(scene.children), selectedObject, scene, loader, textureLoader)
+        })
+
+        gameScreen.addEventListener('pointerup', (event: MouseEvent) => {
+            raycaster.layers.set(2)
+
+            mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1
+            mousePosition.y = -(event.clientY / window.innerHeight) * 2 + 1
+            raycaster.setFromCamera(mousePosition, camera)
+
+            pointerUp(raycaster.intersectObjects(scene.children), selectedObject, scene, loader, textureLoader)
+        })
+
+        gameScreen.addEventListener('pointermove', (event: MouseEvent) => {
+            raycaster.layers.set(3)
+
+            mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1
+            mousePosition.y = -(event.clientY / window.innerHeight) * 2 + 1
+            raycaster.setFromCamera(mousePosition, camera)
+
+            pointerMove(raycaster.intersectObjects(scene.children), selectedObject, outline, scene, loader, textureLoader)
         })
 
 

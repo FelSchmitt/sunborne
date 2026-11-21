@@ -213,4 +213,22 @@ export class ParticleEmitter {
 
         this.particles.positions.getAttribute('position').needsUpdate = true
     }
+
+
+
+    reset() {
+        const coords = this.particles.positions.getAttribute('position').array
+
+        for (let index = 0; index < coords.length; index += 3) {
+            coords[index] = 0
+            coords[index + 1] = 0
+            coords[index + 2] = 0
+
+            this.particles.lifetimes[index / 3] = 0
+
+            this.particles.velocities[index] = this.particles.initial_velocity[0]
+            this.particles.velocities[index + 1] = this.particles.initial_velocity[1]
+            this.particles.velocities[index + 2] = this.particles.initial_velocity[2]
+        }
+    }
 }

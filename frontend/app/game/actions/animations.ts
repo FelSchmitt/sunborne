@@ -36,7 +36,6 @@ export class AnimationPlayer {
             else if (obj.name === names[index] && names[index + 1]) {
                 return this.getTarget(obj, names, index + 1)
             }
-            else break
         }
     }
 
@@ -135,24 +134,19 @@ export class AnimationPlayer {
 
 
 
-    play() {
-        this.running = true
-    }
-
-    pause() {
-        this.running = false
-    }
-
     reset() {
         this.current_loop = 0
+        this.running = false
 
         switch (this.mode) {
             case 'forward':
                 this.current_frame = 0
                 this.timeline_direction = 1
+                break
             case 'backward':
                 this.current_frame = this.duration
                 this.timeline_direction = -1
+                break
             case 'alternate':
                 this.current_frame = this.duration
                 this.timeline_direction = -1

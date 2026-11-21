@@ -49,7 +49,7 @@ export function getObjectVectorsValues(object: Object3D, inputs: NodeListOf<HTML
 
 
 
-export function addSceneObject(loader: GLTFLoader, scene: Scene, filepath: string, animations: AnimationPlayer[], objectName?: string, transform?: PositionRotationScale, clickBox?: PositionRotationScale, hoverBox?: PositionRotationScale) {
+export function addSceneObject(loader: GLTFLoader, scene: Scene, filepath: string, animations: AnimationPlayer[], objectName?: string, transform?: PositionRotationScale, pointerDownBox?: PositionRotationScale, hoverBox?: PositionRotationScale, pointerUpBox?: PositionRotationScale) {
     loader.load(
         `models/${filepath}.glb`,
 
@@ -64,14 +64,14 @@ export function addSceneObject(loader: GLTFLoader, scene: Scene, filepath: strin
                 }
             }
 
-            if (clickBox) {
-                const geometry = new BoxGeometry(clickBox[6], clickBox[7], clickBox[8])
+            if (pointerDownBox) {
+                const geometry = new BoxGeometry(pointerDownBox[6], pointerDownBox[7], pointerDownBox[8])
                 const box = new Mesh(geometry)
 
                 for (let index = 1; index < 7; ++index) {
                     const propertyIndex = Math.ceil(index / 3) - 1
 
-                    box[vectorProperties[propertyIndex]][dimensions[(index - 1) - 3 * propertyIndex]] = clickBox[index - 1]
+                    box[vectorProperties[propertyIndex]][dimensions[(index - 1) - 3 * propertyIndex]] = pointerDownBox[index - 1]
                 }
 
                 box.layers.enable(1)
@@ -88,6 +88,22 @@ export function addSceneObject(loader: GLTFLoader, scene: Scene, filepath: strin
                     const propertyIndex = Math.ceil(index / 3) - 1
 
                     box[vectorProperties[propertyIndex]][dimensions[(index - 1) - 3 * propertyIndex]] = hoverBox[index - 1]
+                }
+
+                box.layers.enable(3)
+                box.layers.disable(0)
+
+                gltf.scene.add(box)
+            }
+
+            if (pointerUpBox) {
+                const geometry = new BoxGeometry(pointerUpBox[6], pointerUpBox[7], pointerUpBox[8])
+                const box = new Mesh(geometry)
+
+                for (let index = 1; index < 7; ++index) {
+                    const propertyIndex = Math.ceil(index / 3) - 1
+
+                    box[vectorProperties[propertyIndex]][dimensions[(index - 1) - 3 * propertyIndex]] = pointerUpBox[index - 1]
                 }
 
                 box.layers.enable(2)
