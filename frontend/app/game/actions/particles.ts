@@ -1,5 +1,5 @@
 import { ParticleConfig, EmitterForce } from '@/app/types'
-import { Scene, BufferGeometry, BufferAttribute, PointsMaterial, Points, AdditiveBlending } from 'three'
+import { Scene, Object3D, BufferGeometry, BufferAttribute, PointsMaterial, Points } from 'three'
 
 
 
@@ -13,7 +13,7 @@ export class ParticleEmitter {
     max_lifetime: number
     current_lifetime: number
     rate: number
-    object_uuid: string
+    object: Object3D
 
     particles: {
         positions: BufferGeometry
@@ -39,7 +39,7 @@ export class ParticleEmitter {
         this.current_lifetime = 0
         this.rate = config.emitter.rate
 
-        const particleCount = config.emitter.max_lifetime * config.emitter.rate
+        const particleCount = config.particles.max_lifetime * config.emitter.rate
 
         this.particles = {
             positions: new BufferGeometry(),
@@ -72,22 +72,20 @@ export class ParticleEmitter {
             depthWrite: false
         })
 
-        const object = new Points(this.particles.positions, material)
+        this.object = new Points(this.particles.positions, material)
 
-        this.object_uuid = object.uuid
-
-        scene.add(object)
+        scene.add(this.object)
     }
 
 
 
-    updateLifetime() {
+    updateLifetime(scene: Scene) {
         if (this.current_lifetime <= this.max_lifetime) {
             this.current_lifetime++
 
             if (this.current_lifetime > this.max_lifetime) {
                 this.expired = true
-                this.particles.positions.dispose()
+                scene.remove(this.object)
             }
         }
     }
@@ -150,7 +148,7 @@ export class ParticleEmitter {
             particleCoords[index] += velocities[index]
             particleCoords[index + 1] += velocities[index + 1]
             particleCoords[index + 2] += velocities[index + 2]
-            if (lifetimes[index / 3] <= maxLifetimes[index / 3]) { lifetimes[index / 3]++ }
+            if (lifetimes[index / 3] <= maxLifetimes[index / 3]) lifetimes[index / 3]++
 
             if (lifetimes[index / 3] > maxLifetimes[index / 3]) {
                 particleCoords[index] = this.position[0]

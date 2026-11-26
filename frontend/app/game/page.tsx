@@ -16,6 +16,8 @@ import { pointerDown, pointerUp, pointerMove } from './interactions'
 
 import { ObjectVectorsMenu } from './menu_tools/ObjectVectorsMenu'
 
+import { fire } from './actions/test_particles'
+
 
 
 export default function GameScreen() {
@@ -38,7 +40,7 @@ export default function GameScreen() {
         const timer = new three.Timer()
         const listener = new three.AudioListener()
 
-        const light = new three.DirectionalLight('#ffffff', 8)
+        const light = new three.DirectionalLight('#ffffff', 10)
         const ambientLight = new three.AmbientLight('#ffe84c', 3)
         const activeEmitters: ParticleEmitter[] = []
         const activeAnimations: AnimationPlayer[] = []
@@ -76,7 +78,7 @@ export default function GameScreen() {
                 cameraControl.update()
 
                 for (const emitter of activeEmitters) {
-                    emitter.updateLifetime()
+                    emitter.updateLifetime(scene)
 
                     if (emitter.expired) { activeEmitters.splice(activeEmitters.indexOf(emitter), 1) }
                     else { emitter.updateParticles() }

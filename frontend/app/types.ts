@@ -42,6 +42,13 @@ export type ParticleConfig = {
         color: ColorRepresentation
         opacity: number
         blend: Blending
+        texture?: {
+            path: string
+            uv: [number, number]
+            uv_size: [number, number]
+            frames?: [number, number][]
+            mode?: 'forward' | 'backward' | 'alternate'
+        }
     }
 
     forces: EmitterForce[]

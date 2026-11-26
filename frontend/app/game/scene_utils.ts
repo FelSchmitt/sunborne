@@ -55,6 +55,8 @@ export function addSceneObject(loader: GLTFLoader, scene: Scene, filepath: strin
 
         (gltf) => {
             gltf.scene.name = objectName ?? 'object'
+            gltf.scene.castShadow = true
+            gltf.scene.receiveShadow = true
 
             if (transform) {
                 for (let index = 1; index < 10; ++index) {
