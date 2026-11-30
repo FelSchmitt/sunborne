@@ -56,6 +56,7 @@ export default function GameScreen() {
         composer.addPass(renderPass)
         composer.addPass(outline)
         camera.add(listener)
+        activeEmitters.push(new ParticleEmitter(fire, scene, textureLoader))
 
         const mousePosition: three.Vector2 = new three.Vector2()
         const selectedObject: { object: three.Object3D | null } = { object: null }
