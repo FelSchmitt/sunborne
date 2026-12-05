@@ -1,4 +1,4 @@
-import { ParticleConfig } from '@/app/types'
+import { ParticleConfig } from '../types'
 import { AdditiveBlending } from 'three'
 
 

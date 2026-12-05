@@ -1,4 +1,4 @@
-import { ParticleConfig, EmitterForce } from '@/app/types'
+import { ParticleConfig, EmitterForce } from '../types'
 import { Scene, Object3D, TextureLoader, BufferGeometry, BufferAttribute, PointsMaterial, Points } from 'three'
 
 
@@ -78,8 +78,6 @@ export class ParticleEmitter {
         })
 
         this.object = new Points(this.geometry, material)
-
-        scene.add(this.object)
     }
 
 
@@ -247,5 +245,20 @@ export class ParticleEmitter {
             this.particles.velocities[index + 1] = 0
             this.particles.velocities[index + 2] = 0
         }
+    }
+
+
+
+    removeFromScene(scene: Scene) {
+        scene.remove(this.object)
+    }
+
+
+
+    start(scene: Scene) {
+        scene.add(this.object)
+        this.expired = false
+
+        this.reset()
     }
 }

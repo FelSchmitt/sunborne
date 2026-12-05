@@ -1,7 +1,7 @@
 import { Object3D, Intersection, Scene, TextureLoader } from 'three'
 import { OutlinePass } from 'three/examples/jsm/Addons.js'
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
-import { GeneratedEvent } from '../types'
+import { GeneratedEvent } from './types'
 import { moveResponse } from './socket_channels'
 
 

@@ -9,14 +9,12 @@ import { keyboardCommandsHandler } from './keyboard_commands'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js'
-import { GeneratedEvent } from '../types'
+import { GeneratedEvent } from './types'
 import { ParticleEmitter } from './actions/particles'
 import { AnimationPlayer } from './actions/animations'
 import { pointerDown, pointerUp, pointerMove } from './interactions'
 
 import { ObjectVectorsMenu } from './menu_tools/ObjectVectorsMenu'
-
-import { fire } from './actions/test_particles'
 
 
 
@@ -56,7 +54,6 @@ export default function GameScreen() {
         composer.addPass(renderPass)
         composer.addPass(outline)
         camera.add(listener)
-        activeEmitters.push(new ParticleEmitter(fire, scene, textureLoader))
 
         const mousePosition: three.Vector2 = new three.Vector2()
         const selectedObject: { object: three.Object3D | null } = { object: null }
@@ -65,6 +62,15 @@ export default function GameScreen() {
 
         sceneUtils.addSceneObject(loader, scene, 'table', activeAnimations, 'table')
         sceneUtils.addSceneObject(loader, scene, 'carpet', activeAnimations, 'carpet')
+
+        loader.load(
+            'models/minion_frames/minion_frame_1.glb',
+            (gltf) => {
+                console.log(gltf.scene)
+                gltf.scene.position.y = 12
+                scene.add(gltf.scene)
+            }
+        )
 
         camera.position.setX(-12)
         camera.position.setY(28)

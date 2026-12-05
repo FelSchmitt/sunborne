@@ -1,4 +1,24 @@
-import { ColorRepresentation, Blending } from "three"
+import { ColorRepresentation, Blending } from 'three'
+
+
+
+export type ActionParameters = [
+    'animate' | 'emit' | 'play_sound' | 'set_texture' | 'load_model' | 'remove_object',
+    number,
+    string?,
+    string?
+]
+
+
+
+export type ActionConfig = {
+    trigger: EventResult
+    duration: number
+    timestamps: Record<number, ActionParameters[]>
+    objects: { object_path: string, animation_name?: string }[]
+    emitters: ParticleConfig[]
+    sound_paths: string[][]
+}
 
 
 
