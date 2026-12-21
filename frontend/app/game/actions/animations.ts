@@ -14,9 +14,9 @@ type AnimationTransform = {
     reset_scale: Vector3
 }
 
-type Vector = ['position', 0 | 1 | 2] | ['quaternion', 0 | 1 | 2 | 3] | ['scale', 0 | 1 | 2]
+export type Vector = ['position', 0 | 1 | 2] | ['quaternion', 0 | 1 | 2 | 3] | ['scale', 0 | 1 | 2]
 
-type InterpolationMode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+export type InterpolationMode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 
 const easingFunctions: ((value1: number, value2: number, nTime: number) => number)[] = [
     (value1, value2, nTime) => value1 + nTime * (value2 - value1), //linear
@@ -200,7 +200,7 @@ export class AnimationPlayer {
 
 
 
-    setCurve(trackIndex: number, vector: Vector, keyframeAIndex: number, keyframeBIndex: number, value1: number, value2: number, interpolationMode: InterpolationMode) {
+    setInterpolation(trackIndex: number, vector: Vector, keyframeAIndex: number, keyframeBIndex: number, interpolationMode: InterpolationMode, value1?: number, value2?: number) {
         if (this.transformations[trackIndex] && this.transformations[trackIndex].times[Math.max(keyframeAIndex, keyframeBIndex)]) {
             const values = this.transformations[trackIndex].values
             const minTime = Math.min(keyframeAIndex, keyframeBIndex)
@@ -208,19 +208,19 @@ export class AnimationPlayer {
 
             if (vector[0] === 'position' && this.transformations[trackIndex].position) {
                 for (let currentTime = minTime; currentTime < maxTime; ++currentTime) {
-                    values[currentTime * 3 + vector[1]] = easingFunctions[interpolationMode](value1, value2, (currentTime - minTime) / (maxTime - minTime))
+                    values[currentTime * 3 + vector[1]] = easingFunctions[interpolationMode](value1 ? value1 : values[minTime * 3 + vector[1]], value2 ? value2 : values[maxTime * 3 + vector[1]], (currentTime - minTime) / (maxTime - minTime))
                 }
             }
 
             else if (vector[0] === 'quaternion' && this.transformations[trackIndex].quaternion) {
                 for (let currentTime = minTime; currentTime < maxTime; ++currentTime) {
-                    values[currentTime * 4 + vector[1]] = easingFunctions[interpolationMode](value1, value2, (currentTime - minTime) / (maxTime - minTime))
+                    values[currentTime * 4 + vector[1]] = easingFunctions[interpolationMode](value1 ? value1 : values[minTime * 4 + vector[1]], value2 ? value2 : values[maxTime * 4 + vector[1]], (currentTime - minTime) / (maxTime - minTime))
                 }
             }
 
             else if (vector[0] === 'scale' && this.transformations[trackIndex].scale) {
                 for (let currentTime = minTime; currentTime < maxTime; ++currentTime) {
-                    values[currentTime * 3 + vector[1]] = easingFunctions[interpolationMode](value1, value2, (currentTime - minTime) / (maxTime - minTime))
+                    values[currentTime * 3 + vector[1]] = easingFunctions[interpolationMode](value1 ? value1 : values[minTime * 3 + vector[1]], value2 ? value2 : values[maxTime * 3 + vector[1]], (currentTime - minTime) / (maxTime - minTime))
                 }
             }
         }

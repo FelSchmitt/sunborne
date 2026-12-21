@@ -1,7 +1,7 @@
 import { Scene, TextureLoader } from 'three'
-import { Socket, io } from 'socket.io-client'
+import { io } from 'socket.io-client'
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
-import { GeneratedEvent, MatchObject } from './types'
+import { GeneratedEvent } from './types'
 
 
 
@@ -32,7 +32,7 @@ export function logDataInConsole(data: any) { console.log(data) }
 
 
 
-export function startScene(match: MatchObject, scene: Scene, loader: GLTFLoader, textureLoader: TextureLoader) {
+export function startScene(scene: Scene, loader: GLTFLoader, textureLoader: TextureLoader) {
 }
 
 

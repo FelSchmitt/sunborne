@@ -3,7 +3,7 @@ import * as constants from './mode_constants'
 import { abilitiesFunctions } from './abilities_functions'
 
 export type GeneratedEvent = {
-    eventResult: EventResult
+    event_result: EventResult
     function?: EventEmitter
     player?: MatchPlayer
     opponent?: MatchPlayer
@@ -11,7 +11,7 @@ export type GeneratedEvent = {
     target?: GameCard
     source_uuid?: string
     target_uuid?: string
-    event_data?: Record<string, any>
+    event_data: Record<string, any>
 }
 
 type EventEmitter = (match: MatchObject, actingPlayer: MatchPlayer, opponent: MatchPlayer, request: MoveRequest, descriptorOnly?: boolean, event?: GeneratedEvent) => GeneratedEvent[]
@@ -44,7 +44,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
 
             if (descriptorOnly) {
                 for (const card of [...match.player1.table_cards, ...match.player2.table_cards]) {
-                    events.push({ eventResult: 'died', source: card, function: RITUAL_SPELL_ACTIONS[0][0] })
+                    events.push({ event_result: 'died', source: card, function: RITUAL_SPELL_ACTIONS[0][0], event_data: {} })
                 }
             }
             else {
@@ -61,7 +61,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
             if (descriptorOnly) {
                 match.graveyard.forEach(card => {
                     if (card.owner_id === actingPlayer.id) {
-                        events.push({ eventResult: 'ressurected', source: card, player: actingPlayer, function: RITUAL_SPELL_ACTIONS[0][1] })
+                        events.push({ event_result: 'ressurected', source: card, player: actingPlayer, function: RITUAL_SPELL_ACTIONS[0][1], event_data: {} })
                     }
                 })
             }
@@ -88,7 +88,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
 
             if (descriptorOnly) {
                 for (const card of opponent.table_cards) {
-                    events.push({ eventResult: 'damaged', source: card, player: opponent, function: RITUAL_SPELL_ACTIONS[1][0] })
+                    events.push({ event_result: 'damaged', source: card, player: opponent, function: RITUAL_SPELL_ACTIONS[1][0], event_data: {} })
                 }
             }
             else {
@@ -112,7 +112,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
             if (descriptorOnly) {
                 for (let index = 0; index < constants.SOUL_HARVEST_CARDS_COUNT; index++) {
                     events.push(
-                        { eventResult: 'card_drawn', player: actingPlayer, function: RITUAL_SPELL_ACTIONS[2][0] }
+                        { event_result: 'card_drawn', player: actingPlayer, function: RITUAL_SPELL_ACTIONS[2][0], event_data: {} }
                     )
                 }
             }
@@ -129,7 +129,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
             if (descriptorOnly) {
                 const minion = opponent.table_cards[Math.round(Math.random() * opponent.table_cards.length)]
 
-                events.push({ eventResult: 'died', source: minion, player: opponent, function: RITUAL_SPELL_ACTIONS[2][1] })
+                events.push({ event_result: 'died', source: minion, player: opponent, function: RITUAL_SPELL_ACTIONS[2][1], event_data: {} })
             }
             else {
                 event.source.life_modifiers = []
@@ -146,7 +146,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
                 const ownedDefeatedMinions = match.graveyard.filter(card => card.owner_id === actingPlayer.id)
                 const randomMinion = ownedDefeatedMinions[Math.round(Math.random() * ownedDefeatedMinions.length)]
 
-                if (randomMinion) (events.push({ eventResult: 'ressurected', source: randomMinion, player: actingPlayer, function: RITUAL_SPELL_ACTIONS[2][2] }))
+                if (randomMinion) (events.push({ event_result: 'ressurected', source: randomMinion, player: actingPlayer, function: RITUAL_SPELL_ACTIONS[2][2], event_data: {} }))
             }
             else {
                 event.player.hand_cards.push(event.source)
@@ -164,7 +164,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
             const events: GeneratedEvent[] = []
 
             if (descriptorOnly) {
-                events.push({ eventResult: 'any', player: actingPlayer, function: RITUAL_SPELL_ACTIONS[3][0] })
+                events.push({ event_result: 'any', player: actingPlayer, function: RITUAL_SPELL_ACTIONS[3][0], event_data: {} })
             }
             else {
                 event.player.soul_vessel_life += constants.BLOODBIND_HEAL_AMOUNT
@@ -179,7 +179,7 @@ const RITUAL_SPELL_ACTIONS: EventEmitter[][] = [
 
             if (descriptorOnly) {
                 const randomTarget = opponent.table_cards[Math.round(Math.random() * opponent.table_cards.length)]
-                events.push({ eventResult: 'damaged', source: randomTarget, player: opponent, function: RITUAL_SPELL_ACTIONS[3][1] })
+                events.push({ event_result: 'damaged', source: randomTarget, player: opponent, function: RITUAL_SPELL_ACTIONS[3][1], event_data: {} })
             }
             else {
                 event.source.life -= constants.ASHEN_STRIKE_DAMAGE
@@ -203,8 +203,8 @@ function damageSoulVesselAndDepleteEnergy(player: MatchPlayer, opponent: MatchPl
 
 const endTurnAndStartNext: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
     if (descriptorOnly) return [
-        { eventResult: 'turn_changed', function: endTurnAndStartNext },
-        { eventResult: 'card_drawn', player: actingPlayer }
+        { event_result: 'turn_changed', function: endTurnAndStartNext, event_data: {} },
+        { event_result: 'card_drawn', player: actingPlayer, event_data: {} }
     ]
 
     match.current_turn_player = match.current_turn_player === 'player1' ? 'player2' : 'player1'
@@ -234,10 +234,10 @@ const drawCard: EventEmitter = (match, actingPlayer, opponent, request, descript
     const player = match[match.current_turn_player]
 
     if (descriptorOnly) {
-        events.push({ eventResult: 'card_drawn', source: player.deck[0], player: player })
+        events.push({ event_result: 'card_drawn', source: player.deck[0], player: player, event_data: {} })
 
         if (match.action_die === constants.ACTION_DIE_EXTRA_CARD) {
-            events.push({ eventResult: 'card_drawn', source: player.deck[1], player: player })
+            events.push({ event_result: 'card_drawn', source: player.deck[1], player: player, event_data: {} })
         }
     }
     else {
@@ -261,10 +261,11 @@ const resetMinionsCanAttack: EventEmitter = (match, actingPlayer, opponent, requ
         for (const minion of actingPlayer.table_cards) {
             if (!minion.can_attack) events.push(
                 {
-                    eventResult: 'minion_enabled_attack',
+                    event_result: 'minion_enabled_attack',
                     source: minion,
                     player: actingPlayer,
-                    function: resetMinionsCanAttack
+                    function: resetMinionsCanAttack,
+                    event_data: {}
                 }
             )
         }
@@ -284,10 +285,11 @@ const resetMinionsCanAttack: EventEmitter = (match, actingPlayer, opponent, requ
 const summonMinion: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
     if (descriptorOnly) return [
         {
-            eventResult: 'summoned',
-            source: actingPlayer.hand_cards.find(card => card.uuid === request.card_uuid),
+            event_result: 'summoned',
+            source: actingPlayer.hand_cards.find(card => card.uuid === request.source_uuid),
             player: actingPlayer,
-            function: summonMinion
+            function: summonMinion,
+            event_data: {}
         }
     ]
 
@@ -322,24 +324,26 @@ const summonMinion: EventEmitter = (match, actingPlayer, opponent, request, desc
 
 const attackMinion: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
     if (descriptorOnly) {
-        const attacker = actingPlayer.table_cards.find(minion => minion.uuid === request.card_uuid)
+        const attacker = actingPlayer.table_cards.find(minion => minion.uuid === request.source_uuid)
         const target = opponent.table_cards.find(minion => minion.uuid === request.target_uuid)
 
         return [
             {
-                eventResult: 'attacked',
+                event_result: 'attacked',
                 source: attacker,
                 target: target,
                 player: actingPlayer,
                 opponent: opponent,
-                function: attackMinion
+                function: attackMinion,
+                event_data: {}
             },
             {
-                eventResult: 'damaged',
+                event_result: 'damaged',
                 source: target,
                 target: attacker,
                 player: actingPlayer,
-                opponent: opponent
+                opponent: opponent,
+                event_data: {}
             },
         ]
     }
@@ -385,7 +389,7 @@ const attackMinion: EventEmitter = (match, actingPlayer, opponent, request, desc
 
 
 const resetChaosEffects: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly) return [{ eventResult: 'chaos_effects_reset', function: resetChaosEffects }]
+    if (descriptorOnly) return [{ event_result: 'chaos_effects_reset', function: resetChaosEffects, event_data: {} }]
 
     if (match.current_chaos_effects.includes('mass_confusion')) {
         swapPlayersMinions(match)
@@ -448,7 +452,7 @@ const resetChaosEffects: EventEmitter = (match, actingPlayer, opponent, request,
 
 
 const applyChaosEffects: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly) return [{ eventResult: 'chaos_effects_applied', eventData: { effects_applied: match.chaos_deck.slice(0, match.chaos_draws_per_turn) }, function: applyChaosEffects }]
+    if (descriptorOnly) return [{ event_result: 'chaos_effects_applied', eventData: { effects_applied: match.chaos_deck.slice(0, match.chaos_draws_per_turn) }, function: applyChaosEffects, event_data: {} }]
 
     const effects: ChaosEffectName[] = []
 
@@ -538,7 +542,7 @@ const removeDeadMinions: EventEmitter = (match, actingPlayer, opponent, request,
     actingPlayer.table_cards.forEach((minion, index) => {
         if (minion.life + minion.life_modifiers.reduce((total, modifier) => total + modifier.value, 0) <= 0) {
             if (descriptorOnly) {
-                events.push({ eventResult: 'died', source: minion, player: actingPlayer, function: removeDeadMinions })
+                events.push({ event_result: 'died', source: minion, player: actingPlayer, function: removeDeadMinions, event_data: {} })
             }
             else {
                 minion.owner_id = actingPlayer.id
@@ -550,7 +554,7 @@ const removeDeadMinions: EventEmitter = (match, actingPlayer, opponent, request,
     opponent.table_cards.forEach((minion, index) => {
         if (minion.life + minion.life_modifiers.reduce((total, modifier) => total + modifier.value, 0) <= 0) {
             if (descriptorOnly) {
-                events.push({ eventResult: 'died', source: minion, player: actingPlayer, function: removeDeadMinions })
+                events.push({ event_result: 'died', source: minion, player: actingPlayer, function: removeDeadMinions, event_data: {} })
             }
             else {
                 minion.owner_id = opponent.id
@@ -565,7 +569,7 @@ const removeDeadMinions: EventEmitter = (match, actingPlayer, opponent, request,
 
 
 const setHeroMinion: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly) return [{ eventResult: 'summoned', source: actingPlayer.deck.find(card => card.uuid === request.card_uuid), player: actingPlayer, function: setHeroMinion }]
+    if (descriptorOnly) return [{ event_result: 'summoned', source: actingPlayer.deck.find(card => card.uuid === request.source_uuid), player: actingPlayer, function: setHeroMinion, event_data: {} }]
 
     event.source.is_hero = true
     event.source.life = 30
@@ -586,17 +590,17 @@ const checkForWinnerByDefeatedMinions: EventEmitter = (match, actingPlayer, oppo
 
     if (playerMainCards.length === 0 && opponentMainCards.length === 0) {
         if (!descriptorOnly) { match.both_players_lost = true }
-        return [{ eventResult: 'match_ended', function: checkForWinnerByDefeatedMinions }]
+        return [{ event_result: 'match_ended', function: checkForWinnerByDefeatedMinions, event_data: {} }]
     }
 
     else if (playerMainCards.length === 0) {
         if (!descriptorOnly) { match.winner_id = opponent.id }
-        return [{ eventResult: 'match_ended', player: opponent, function: checkForWinnerByDefeatedMinions }]
+        return [{ event_result: 'match_ended', player: opponent, function: checkForWinnerByDefeatedMinions, event_data: {} }]
     }
 
     else if (opponentMainCards.length === 0) {
         if (!descriptorOnly) { match.winner_id = actingPlayer.id }
-        return [{ eventResult: 'match_ended', player: actingPlayer, function: checkForWinnerByDefeatedMinions }]
+        return [{ event_result: 'match_ended', player: actingPlayer, function: checkForWinnerByDefeatedMinions, event_data: {} }]
     }
 
     return []
@@ -610,17 +614,17 @@ const checkForWinnerByDepletedLifePool: EventEmitter = (match, actingPlayer, opp
 
     if (playerLifePool <= 0 && opponentLifePool <= 0) {
         if (!descriptorOnly) match.both_players_lost = true
-        return [{ eventResult: 'match_ended', function: checkForWinnerByDepletedLifePool }]
+        return [{ event_result: 'match_ended', function: checkForWinnerByDepletedLifePool, event_data: {} }]
     }
 
     else if (playerLifePool <= 0) {
         if (!descriptorOnly) match.winner_id = opponent.id
-        return [{ eventResult: 'match_ended', player: opponent, function: checkForWinnerByDepletedLifePool }]
+        return [{ event_result: 'match_ended', player: opponent, function: checkForWinnerByDepletedLifePool, event_data: {} }]
     }
 
     else if (opponentLifePool <= 0) {
         if (!descriptorOnly) match.winner_id = actingPlayer.id
-        return [{ eventResult: 'match_ended', player: actingPlayer, function: checkForWinnerByDepletedLifePool }]
+        return [{ event_result: 'match_ended', player: actingPlayer, function: checkForWinnerByDepletedLifePool, event_data: {} }]
     }
 
     return []
@@ -634,12 +638,12 @@ const checkForWinnerByJudgeVerdict: EventEmitter = (match, actingPlayer, opponen
 
     if (playerStreaks >= 3) {
         if (!descriptorOnly) { match.winner_id = actingPlayer.id }
-        return [{ eventResult: 'match_ended', player: actingPlayer, function: checkForWinnerByJudgeVerdict }]
+        return [{ event_result: 'match_ended', player: actingPlayer, function: checkForWinnerByJudgeVerdict, event_data: {} }]
     }
 
     else if (opponentStreaks >= 3) {
         if (!descriptorOnly) { match.winner_id = opponent.id }
-        return [{ eventResult: 'match_ended', player: opponent, function: checkForWinnerByJudgeVerdict }]
+        return [{ event_result: 'match_ended', player: opponent, function: checkForWinnerByJudgeVerdict, event_data: {} }]
     }
 
     return []
@@ -648,7 +652,7 @@ const checkForWinnerByJudgeVerdict: EventEmitter = (match, actingPlayer, opponen
 
 
 const resetDiceAndCoin: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly) return [{ eventResult: 'dice_and_coin_reset', function: resetDiceAndCoin }]
+    if (descriptorOnly) return [{ event_result: 'dice_and_coin_reset', function: resetDiceAndCoin, event_data: {} }]
 
     match.one_card_constraint_used = false
     match.chain_attack_damage_used = false
@@ -679,7 +683,7 @@ const resetDiceAndCoin: EventEmitter = (match, actingPlayer, opponent, request, 
 
 
 const destinyTurns: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly) return [{ eventResult: 'turn_changed', function: destinyTurns }]
+    if (descriptorOnly) return [{ event_result: 'turn_changed', function: destinyTurns, event_data: {} }]
 
     if (match.reversal_coin_counter) {
         if ((match.reversal_coin_counter % 2) > 0) {
@@ -708,7 +712,7 @@ const destinyTurns: EventEmitter = (match, actingPlayer, opponent, request, desc
 
 
 const sacrificeCard: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly) return [{ eventResult: 'card_sacrificed', source: actingPlayer.hand_cards.find(card => card.uuid === request.card_uuid), player: actingPlayer, function: sacrificeCard }]
+    if (descriptorOnly) return [{ event_result: 'card_sacrificed', source: actingPlayer.hand_cards.find(card => card.uuid === request.source_uuid), player: actingPlayer, function: sacrificeCard, event_data: {} }]
 
     if (actingPlayer.ritual_energy) {
         actingPlayer.ritual_energy += event.source.mana_cost
@@ -726,7 +730,7 @@ const sacrificeCard: EventEmitter = (match, actingPlayer, opponent, request, des
 const castRitualSpell: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
     const events: GeneratedEvent[] = []
 
-    if (descriptorOnly) events.push({ eventResult: 'spell_cast', player: actingPlayer, function: castRitualSpell })
+    if (descriptorOnly) events.push({ event_result: 'spell_cast', player: actingPlayer, function: castRitualSpell, event_data: {} })
 
     const energy = actingPlayer.ritual_energy
 
@@ -770,14 +774,15 @@ const castRitualSpell: EventEmitter = (match, actingPlayer, opponent, request, d
 const attackLifePool: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
     if (descriptorOnly) return [
         {
-            eventResult: 'attacked_life_pool',
+            event_result: 'attacked_life_pool',
             player: actingPlayer,
             opponent: opponent,
-            function: attackLifePool
+            function: attackLifePool,
+            event_data: {}
         }
     ]
 
-    const minion = actingPlayer.table_cards.find(card => card.uuid === request.card_uuid) as GameCard
+    const minion = actingPlayer.table_cards.find(card => card.uuid === request.source_uuid) as GameCard
     const totalAttackModifiers = minion.attack_modifiers.reduce((total, modifier) => total + modifier.value, 0);
 
     opponent.life_pool -= ((minion.attack_damage + totalAttackModifiers) * (match.eclipse_active ? 1 : 2))
@@ -788,8 +793,8 @@ const attackLifePool: EventEmitter = (match, actingPlayer, opponent, request, de
 
 
 const updateEclipseTimer: EventEmitter = (match, actingPlayer, opponent, request, descriptorOnly, event) => {
-    if (descriptorOnly && match.eclipse_timer === 1) { return [{ eventResult: 'eclipse_began', function: updateEclipseTimer }] }
-    else if (descriptorOnly) { return [{ eventResult: 'eclipse_timer_countdown', function: updateEclipseTimer }] }
+    if (descriptorOnly && match.eclipse_timer === 1) { return [{ event_result: 'eclipse_began', function: updateEclipseTimer, event_data: {} }] }
+    else if (descriptorOnly) { return [{ event_result: 'eclipse_timer_countdown', function: updateEclipseTimer, event_data: {} }] }
 
     if (match.eclipse_timer > 0) {
         match.eclipse_timer -= 1
@@ -833,7 +838,7 @@ const resetEclipseTimer: EventEmitter = (match, actingPlayer, opponent, request,
             }
         }
 
-        return [{ eventResult: 'eclipse_ended', function: resetEclipseTimer }]
+        return [{ event_result: 'eclipse_ended', function: resetEclipseTimer, event_data: {} }]
     }
 
     return []
@@ -846,7 +851,7 @@ const resetEclipseTimer: EventEmitter = (match, actingPlayer, opponent, request,
 
 function executeFunctions(match: MatchObject, player: MatchPlayer, opponent: MatchPlayer, request: MoveRequest, queue: GeneratedEvent[], event: GeneratedEvent) {
     if (event.source) {
-        if (event.eventResult === 'died') {
+        if (event.event_result === 'died') {
             const cards = [...match.player1.hand_cards, ...match.player1.table_cards, ...match.player2.hand_cards, ...match.player2.table_cards]
 
             for (const card of cards) {
@@ -865,11 +870,11 @@ function executeFunctions(match: MatchObject, player: MatchPlayer, opponent: Mat
         }
 
         for (const ability of event.source.abilities) {
-            event.eventResult === ability.trigger && !(match.current_chaos_effects?.includes('silence')) && abilitiesFunctions
+            event.event_result === ability.trigger && !(match.current_chaos_effects?.includes('silence')) && abilitiesFunctions
         }
 
         for (const minionClass of event.source.classes) {
-            event.eventResult === minionClass.trigger && 'class functions pending'
+            event.event_result === minionClass.trigger && 'class functions pending'
         }
     }
 
@@ -882,7 +887,7 @@ function executeFunctions(match: MatchObject, player: MatchPlayer, opponent: Mat
             }
 
             for (const ability of card.abilities) {
-                event.eventResult === ability.trigger && !(match.current_chaos_effects?.includes('silence')) && abilitiesFunctions
+                event.event_result === ability.trigger && !(match.current_chaos_effects?.includes('silence')) && abilitiesFunctions
             }
         }
     }

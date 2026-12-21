@@ -14,15 +14,15 @@ const isTurn: Validator = (match, requestingPlayer, opponent, request) => match[
 
 
 const cardInHand: Validator = (match, requestingPlayer, opponent, request) => {
-    if (!request.card_uuid) return fail('No card specified')
+    if (!request.source_uuid) return fail('No card specified')
 
-    return requestingPlayer.hand_cards.some(card => card.uuid === request.card_uuid) ? pass : fail('Card not found in your hand')
+    return requestingPlayer.hand_cards.some(card => card.uuid === request.source_uuid) ? pass : fail('Card not found in your hand')
 }
 
 
 
 const hasMana: Validator = (match, requestingPlayer, opponent, request) => {
-    const card = requestingPlayer.hand_cards.find(card => card.uuid === request.card_uuid)
+    const card = requestingPlayer.hand_cards.find(card => card.uuid === request.source_uuid)
     const cardManaCost = card.mana_cost + card.mana_cost_modifiers.reduce((total, modifier) => total + modifier.value, 0)
 
     if (!card) return fail('Card not found')
@@ -41,15 +41,15 @@ const boardLimit = (max: number): Validator => (match, requestingPlayer, opponen
 
 
 const attackerOnBoard: Validator = (match, requestingPlayer, opponent, request) => {
-    if (!request.card_uuid) return fail('No attacker specified')
+    if (!request.source_uuid) return fail('No attacker specified')
 
-    return requestingPlayer.table_cards.some(card => card.uuid === request.card_uuid) ? pass : fail('Attacking card is not on the board')
+    return requestingPlayer.table_cards.some(card => card.uuid === request.source_uuid) ? pass : fail('Attacking card is not on the board')
 }
 
 
 
 const attackerCanAttack: Validator = (match, requestingPlayer, opponent, request) => {
-    const card = requestingPlayer.table_cards.find(card => card.uuid === request.card_uuid)
+    const card = requestingPlayer.table_cards.find(card => card.uuid === request.source_uuid)
 
     return card.can_attack ? pass : fail('This card cannot attack yet (summoning sickness or already attacked this turn)')
 }
@@ -81,7 +81,7 @@ const opponentHasLifePool: Validator = (match, requestingPlayer, opponent, reque
 
 
 const cardCanBeSacrificed: Validator = (match, requestingPlayer, opponent, request) => {
-    const card = requestingPlayer.hand_cards.find(card => card.uuid === request.card_uuid)
+    const card = requestingPlayer.hand_cards.find(card => card.uuid === request.source_uuid)
     if (!card) return fail('Card not found in hand')
     return card.mana_cost > 0 ? pass : fail('Cards with 0 mana cost cannot be sacrificed')
 }
@@ -101,8 +101,8 @@ const hasMinimumEnergy: Validator = (match, requestingPlayer, opponent, request)
 
 
 const cardInHandForHeroSelection: Validator = (match, requestingPlayer, opponent, request) => {
-    if (!request.card_uuid) return fail('No card specified')
-    return requestingPlayer.hand_cards.some(card => card.uuid === request.card_uuid) ? pass : fail('Card not found in your hand')
+    if (!request.source_uuid) return fail('No card specified')
+    return requestingPlayer.hand_cards.some(card => card.uuid === request.source_uuid) ? pass : fail('Card not found in your hand')
 }
 
 
@@ -114,7 +114,7 @@ const onlyOneCardConstraint: Validator = (match, requestingPlayer, opponent, req
 
 
 const belowAttackDamageConstraint: Validator = (match, requestingPlayer, opponent, request) => {
-    const card = requestingPlayer.table_cards.find(card => card.uuid === request.card_uuid)
+    const card = requestingPlayer.table_cards.find(card => card.uuid === request.source_uuid)
 
     if (match.action_die === ACTION_DIE_MINIMUM_ATTACK) {
         card.attack_damage >= ACTION_DIE_MINIMUM_ATTACK_VALUE ? pass : fail(`The Action Die is allowing only minions with ${ACTION_DIE_MINIMUM_ATTACK_VALUE} or higher damage to attack`)

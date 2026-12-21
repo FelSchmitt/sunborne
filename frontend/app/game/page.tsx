@@ -63,15 +63,6 @@ export default function GameScreen() {
         sceneUtils.addSceneObject(loader, scene, 'table', activeAnimations, 'table')
         sceneUtils.addSceneObject(loader, scene, 'carpet', activeAnimations, 'carpet')
 
-        loader.load(
-            'models/minion_frames/minion_frame_1.glb',
-            (gltf) => {
-                console.log(gltf.scene)
-                gltf.scene.position.y = 12
-                scene.add(gltf.scene)
-            }
-        )
-
         camera.position.setX(-12)
         camera.position.setY(28)
         scene.add(light)

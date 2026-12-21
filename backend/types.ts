@@ -151,9 +151,8 @@ export type MoveAction = 'throw_onto_table' | 'attack_minion' | 'attack_life_poo
 
 
 export type MoveRequest = {
-    card_uuid?: string
+    source_uuid?: string
     target_uuid?: string
-    mode: GameMode
     action: MoveAction
 }
 
