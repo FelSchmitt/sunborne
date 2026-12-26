@@ -52,6 +52,7 @@ export class AnimationPlayer {
     timeline_direction: -1 | 1
     max_loops: number
     current_loop: number
+    keep_transforms: boolean
 
 
 
@@ -67,7 +68,7 @@ export class AnimationPlayer {
 
 
 
-    constructor(clip: AnimationClip, object: Object3D, minTransformTimes: number = 1, mode: 'forward' | 'backward' | 'alternate' = 'forward', maxLoops: number = 1) {
+    constructor(clip: AnimationClip, object: Object3D, keepTransforms: boolean = false, minTransformTimes: number = 1, mode: 'forward' | 'backward' | 'alternate' = 'forward', maxLoops: number = 1) {
         this.animation_name = clip.name
         this.running = false
         this.transformations = []
@@ -75,6 +76,7 @@ export class AnimationPlayer {
         this.max_loops = maxLoops
         this.current_loop = 0
         this.duration = clip.duration
+        this.keep_transforms = keepTransforms
 
 
         for (const track of clip.tracks) {
@@ -113,26 +115,38 @@ export class AnimationPlayer {
 
 
 
+    private setResetValues() {
+        for (const transform of this.transformations) {
+            if (transform.position) transform.reset_position = transform.position
+            if (transform.quaternion) transform.reset_quaternion = transform.quaternion
+            if (transform.scale) transform.reset_scale = transform.scale
+        }
+    }
+
     update() {
         if (this.running && this.current_loop < this.max_loops) {
             if (this.current_frame > this.duration && this.mode === 'forward') {
                 this.current_frame = 0
                 this.timeline_direction = 1
                 this.current_loop++
+                if (this.keep_transforms) this.setResetValues()
             }
             else if (this.current_frame < 0 && this.mode === 'backward') {
                 this.current_frame = this.duration
                 this.timeline_direction = -1
                 this.current_loop++
+                if (this.keep_transforms) this.setResetValues()
             }
             else if (this.current_frame > this.duration && this.mode === 'alternate') {
                 this.current_frame = this.duration
                 this.timeline_direction = -1
+                if (this.keep_transforms) this.setResetValues()
             }
             else if (this.current_frame < 0 && this.mode === 'alternate') {
                 this.current_frame = 0
                 this.timeline_direction = 1
                 this.current_loop++
+                if (this.keep_transforms) this.setResetValues()
             }
 
             this.current_frame += this.timeline_direction

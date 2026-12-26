@@ -10,11 +10,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js'
 import { GeneratedEvent } from './types'
-import { ParticleEmitter } from './actions/particles'
-import { AnimationPlayer } from './actions/animations'
+import { ActionContainer } from './actions/containers'
 import { pointerDown, pointerUp, pointerMove } from './interactions'
-
-import { ObjectVectorsMenu } from './menu_tools/ObjectVectorsMenu'
 
 
 
@@ -37,11 +34,10 @@ export default function GameScreen() {
         const raycaster = new three.Raycaster()
         const timer = new three.Timer()
         const listener = new three.AudioListener()
+        const actions: ActionContainer[] = []
 
         const light = new three.DirectionalLight('#ffffff', 10)
         const ambientLight = new three.AmbientLight('#ffe84c', 3)
-        const activeEmitters: ParticleEmitter[] = []
-        const activeAnimations: AnimationPlayer[] = []
 
         light.position.x = 1
         light.position.y = 1
@@ -60,9 +56,6 @@ export default function GameScreen() {
         const inputs: NodeListOf<HTMLInputElement> = document.querySelectorAll('.vectorinput')
         scene.userData.loop = true
 
-        sceneUtils.addSceneObject(loader, scene, 'table', activeAnimations, 'table')
-        sceneUtils.addSceneObject(loader, scene, 'carpet', activeAnimations, 'carpet')
-
         camera.position.setX(-12)
         camera.position.setY(28)
         scene.add(light)
@@ -75,14 +68,7 @@ export default function GameScreen() {
             if (scene.userData.loop) {
                 cameraControl.update()
 
-                for (const emitter of activeEmitters) {
-                    emitter.updateLifetime(scene)
-
-                    if (emitter.expired) { activeEmitters.splice(activeEmitters.indexOf(emitter), 1) }
-                    else { emitter.updateParticles() }
-                }
-
-                for (const anim of activeAnimations) { anim.update() }
+                for (const container of actions) container.update(scene, loader, textureLoader)
 
                 composer.render()
 
@@ -91,14 +77,6 @@ export default function GameScreen() {
         }
 
 
-
-        function detectVectorInputChange(this: HTMLInputElement) {
-            selectedObject && sceneUtils.updateObjectVectorValue(selectedObject, this)
-        }
-
-        // window.addEventListener('keydown', keyboardCommandsHandler)
-        document.getElementById('get-object-vectors')?.addEventListener('click', () => { selectedObject.object && sceneUtils.getObjectVectorsValues(selectedObject.object, inputs) })
-        for (const input of inputs) { input.addEventListener('change', detectVectorInputChange) }
 
         document.getElementById('chat-button')?.addEventListener('click', () => {
             const input = document.getElementById('message-input') as HTMLInputElement
@@ -161,8 +139,6 @@ export default function GameScreen() {
                 <input type='text' id='message-input' className='bg-white border-[3px] border-[#4784ff] w-[90%]' />
                 <button id='chat-button' className='bg-[#9d47ff60] border-[3px] border-[#9d47ff] rounded-[5px] w-[90%] p-0.75 text-white font-bold'>SEND</button>
             </div>
-
-            {/* <ObjectVectorsMenu /> */}
         </>
     )
 }

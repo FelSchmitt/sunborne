@@ -8,8 +8,8 @@ type PositionRotationScale = [number, number, number, number, number, number, nu
 
 
 export type ActionParameters = [
-    'animate' | 'emit' | 'play_sound' | 'set_texture' | 'load_model' |
-    'remove_object' | 'send_request' | 'add_interaction' | 'remove_interaction',
+    'animate' | 'emit' | 'play_sound' | 'set_texture' | 'load_model' | 'remove_object'
+    | 'send_request' | 'add_interaction' | 'remove_interaction' | 'set_vectors',
     number,
     string?,
     string?,
@@ -23,7 +23,7 @@ export type ActionParameters = [
 
 
 
-export type ActionModifiers = 'animation_modifier' | 'timestamps_modifier'
+export type ActionModifiers = 'animation_modifier' | 'timestamps_modifier' | 'emitter_modifier'
 
 
 
@@ -35,9 +35,18 @@ export type ModelAnimationData = {
         number,
         number,
         InterpolationMode,
-        [[string | number, 'position' | 'quaternion' | 'scale', 'x' | 'y' | 'z'], number][],
-        [[string | number, 'position' | 'quaternion' | 'scale', 'x' | 'y' | 'z'], number][]
+        [[string | number, 'position' | 'quaternion' | 'scale' | 'hitbox_size', 'x' | 'y' | 'z'], number][],
+        [[string | number, 'position' | 'quaternion' | 'scale' | 'hitbox_size', 'x' | 'y' | 'z'], number][]
     ][]
+}
+
+
+
+export type ParticleEmitterAnchorData = {
+    emitter_tag: string
+    operations_x: [number | 'position' | 'quaternion' | 'scale' | 'hitbox_size', 'x' | 'y' | 'z', number][]
+    operations_y: [number | 'position' | 'quaternion' | 'scale' | 'hitbox_size', 'x' | 'y' | 'z', number][]
+    operations_z: [number | 'position' | 'quaternion' | 'scale' | 'hitbox_size', 'x' | 'y' | 'z', number][]
 }
 
 
@@ -49,7 +58,7 @@ export type ActionConfig = {
     objects: {
         object_path: string
         uuid: string | null
-        animation_names: string[] | null
+        animations: [string, boolean?, number?, ('forward' | 'backward' | 'alternate')?, number?][]
         pointer_down_box: ActionParameters[7] | null
         pointer_up_box: ActionParameters[8] | null
         hover_box: ActionParameters[9] | null
@@ -92,6 +101,7 @@ export type ParticleConfig = {
         surface_only: boolean
         max_lifetime: number
         rate: number
+        tag: string
     },
 
     particles: {

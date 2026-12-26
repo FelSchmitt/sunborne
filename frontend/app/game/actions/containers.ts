@@ -1,4 +1,4 @@
-import { ActionModifiers, ActionParameters, ModelAnimationData, ActionConfig, EventResult, GeneratedEvent } from '../types'
+import { ActionModifiers, ActionParameters, ModelAnimationData, ParticleEmitterAnchorData, ActionConfig, EventResult, GeneratedEvent } from '../types'
 import { Scene, Object3D, BoxGeometry, Mesh, MeshStandardMaterial, TextureLoader, AudioListener, AudioLoader, Audio } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
 import { AnimationPlayer } from './animations'
@@ -103,7 +103,7 @@ export class ActionContainer {
         this.emitters = []
         this.active_emitters = []
         this.sound_effects = []
-        this.modifiers = []
+        this.modifiers = config.modifiers
 
         for (const description of config.objects) {
             let object: { uuid: string, obj: Object3D, anims: AnimationPlayer[] }
@@ -115,11 +115,11 @@ export class ActionContainer {
 
                     addInteractionBoxes(object.obj, description.pointer_down_box, description.pointer_up_box, description.hover_box)
 
-                    if (description.animation_names) {
-                        for (const name of description.animation_names) {
+                    if (description.animations) {
+                        for (const animParams of description.animations) {
                             for (const anim of gltf.animations) {
-                                if (anim.name === name) {
-                                    object.anims.push(new AnimationPlayer(anim, object.obj, 3))
+                                if (anim.name === animParams[0]) {
+                                    object.anims.push(new AnimationPlayer(anim, object.obj, animParams[1], animParams[2], animParams[3], animParams[4]))
                                     break
                                 }
                             }
@@ -238,7 +238,7 @@ export class ActionContainer {
                     for (const animName of parameters[4]) {
                         const anim = gltf.animations.find(animation => animation.name === animName)
 
-                        if (anim) object.anims.push(new AnimationPlayer(anim, object.obj, 3))
+                        if (anim) object.anims.push(new AnimationPlayer(anim, object.obj))
                     }
                 }
 
@@ -308,6 +308,24 @@ export class ActionContainer {
 
 
 
+    private set_vectors(parameters: ActionParameters) {
+        const object = this.objects.find(objt => objt.uuid === parameters[2])
+
+        if (object && parameters[6]) {
+            if (parameters[6][0]) object.obj.position.x = parameters[6][0]
+            if (parameters[6][1]) object.obj.position.y = parameters[6][1]
+            if (parameters[6][2]) object.obj.position.z = parameters[6][2]
+            if (parameters[6][3]) object.obj.quaternion.x = parameters[6][3]
+            if (parameters[6][4]) object.obj.quaternion.y = parameters[6][4]
+            if (parameters[6][5]) object.obj.quaternion.z = parameters[6][5]
+            if (parameters[6][6]) object.obj.scale.x = parameters[6][6]
+            if (parameters[6][7]) object.obj.scale.y = parameters[6][7]
+            if (parameters[6][8]) object.obj.scale.z = parameters[6][8]
+        }
+    }
+
+
+
 
 
 
@@ -338,7 +356,8 @@ export class ActionContainer {
                                     target = this.objects.find(obj => obj.uuid === calculation[0][0])
                             }
 
-                            target ? valueA = operations[calculation[1]](valueA ?? 0, target.obj[calculation[0][1]][calculation[0][2]]) :
+                            target ?
+                                valueA = operations[calculation[1]](valueA ?? 0, calculation[0][1] === 'hitbox_size' ? target.obj.userData.hitbox_size[calculation[0][2]] : target.obj[calculation[0][1]][calculation[0][2]]) :
                                 valueA = operations[calculation[1]](valueA ?? 0, 0)
                         }
 
@@ -360,7 +379,8 @@ export class ActionContainer {
                                     target = this.objects.find(obj => obj.uuid === calculation[0][0])
                             }
 
-                            target ? valueB = operations[calculation[1]](valueB ?? 0, target.obj[calculation[0][1]][calculation[0][2]]) :
+                            target ?
+                                valueB = operations[calculation[1]](valueB ?? 0, calculation[0][1] === 'hitbox_size' ? target.obj.userData.hitbox_size[calculation[0][2]] : target.obj[calculation[0][1]][calculation[0][2]]) :
                                 valueB = operations[calculation[1]](valueB ?? 0, 0)
                         }
 
@@ -378,6 +398,52 @@ export class ActionContainer {
     private timestamps_modifier(event: GeneratedEvent) {
         if (event.event_data.timestamp_time && event.event_data.timestamp_parameters) {
             this.timestamps[event.event_data.timestamp_time] = event.event_data.timestamp_parameters
+        }
+    }
+
+
+
+    private emitter_modifier(event: GeneratedEvent) {
+        if (event.event_data.emitter_anchor_types) {
+            for (const anchor of event.event_data.emitter_anchor_types as [string, string][]) {
+                const object = this.objects.find(objt => objt.uuid === anchor[0])
+                const anchorData = object?.obj.userData.emitter_types[anchor[1]] as ParticleEmitterAnchorData
+                const emitter = this.emitters.find(emttr => anchorData.emitter_tag === emttr.tag)
+
+                if (object && emitter && anchorData) {
+                    let valueX: number | undefined
+                    let valueY: number | undefined
+                    let valueZ: number | undefined
+
+                    for (const operation of anchorData.operations_x) {
+                        if (typeof operation[0] === 'number') valueX = operations[operation[2]](valueX ?? 0, operation[0])
+
+                        else if (operation[0] === 'hitbox_size') valueX = operations[operation[2]](valueX ?? 0, object.obj.userData.hitbox_size[operation[1]])
+
+                        else valueX = operations[operation[2]](valueX ?? 0, object.obj[operation[0]][operation[1]])
+                    }
+
+                    for (const operation of anchorData.operations_y) {
+                        if (typeof operation[0] === 'number') valueY = operations[operation[2]](valueY ?? 0, operation[0])
+
+                        else if (operation[0] === 'hitbox_size') valueY = operations[operation[2]](valueY ?? 0, object.obj.userData.hitbox_size[operation[1]])
+
+                        else valueY = operations[operation[2]](valueY ?? 0, object.obj[operation[0]][operation[1]])
+                    }
+
+                    for (const operation of anchorData.operations_z) {
+                        if (typeof operation[0] === 'number') valueZ = operations[operation[2]](valueZ ?? 0, operation[0])
+
+                        else if (operation[0] === 'hitbox_size') valueZ = operations[operation[2]](valueZ ?? 0, object.obj.userData.hitbox_size[operation[1]])
+
+                        else valueZ = operations[operation[2]](valueZ ?? 0, object.obj[operation[0]][operation[1]])
+                    }
+
+                    if (valueX) emitter.position[0] = valueX
+                    if (valueY) emitter.position[1] = valueY
+                    if (valueZ) emitter.position[2] = valueZ
+                }
+            }
         }
     }
 

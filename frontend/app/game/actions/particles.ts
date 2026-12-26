@@ -15,6 +15,7 @@ export class ParticleEmitter {
     rate: number
     geometry: BufferGeometry
     object: Object3D
+    tag: string
 
     particles: {
         positions: Float32Array
@@ -41,6 +42,7 @@ export class ParticleEmitter {
         this.current_lifetime = 0
         this.rate = config.emitter.rate
         this.geometry = new BufferGeometry()
+        this.tag = config.emitter.tag ?? 'generic'
 
         const particleCount = config.particles.max_lifetime * config.emitter.rate
 
